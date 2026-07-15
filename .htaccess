@@ -1,0 +1,19 @@
+RewriteEngine On
+
+# Pass Authorization header to PHP
+RewriteCond %{HTTP:Authorization} .
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+# API requests go to PHP
+RewriteRule ^api/ - [L]
+
+# Serve existing files directly (images, old PHP pages, etc.)
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Serve dist/ assets if they exist (strip the base path for the check)
+RewriteCond %{DOCUMENT_ROOT}/art-attack/dist/$1 -f
+RewriteRule ^(.*)$ dist/$1 [L]
+
+# Everything else goes to the React SPA
+RewriteRule ^ dist/index.html [L]
